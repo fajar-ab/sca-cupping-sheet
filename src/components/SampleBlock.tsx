@@ -137,12 +137,12 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
           {/* Web-only left-edge color marker attached flush outside the sample box */}
           <span
             aria-hidden="true"
-            className="no-print pointer-events-none absolute -left-[5px] top-0 bottom-0 w-[5px] rounded-l-[2px]"
+            className="no-print pointer-events-none absolute -left-[5px] top-0 bottom-0 w-[5px]"
             style={{ backgroundColor: accentColor }}
           />
           <div className="grid grid-cols-[70px_60px_1.2fr_0.94fr_0.9fr_0.9fr_1.05fr_1.05fr_1.45fr_10px_62px] print:grid-cols-[62px_54px_1.24fr_0.92fr_0.88fr_0.88fr_1.06fr_1.06fr_1.48fr_8px_58px] grid-rows-[88px_88px_40px] print:grid-rows-[86px_86px_38px] bg-white">
           {/* Col 1 (Row 1-3): Sample No. */}
-          <div className="row-span-3 border-2 border-zinc-900 flex flex-col p-1.5 print:p-1">
+          <div className="row-span-3 border-t-2 border-r-2 border-b-2 border-l-0 print:border-l-2 border-zinc-900 flex flex-col p-1.5 print:p-1">
             <div className="text-[11px] print:text-[10px] font-bold text-zinc-900 leading-tight">
               Sample
               <br />
@@ -484,7 +484,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
               />
             </div>
 
-            <div className="w-[96px] print:w-[88px] shrink-0 border-l border-zinc-900 bg-[#E7B5AA] flex items-center justify-center px-2">
+            <div className="w-[96px] print:w-[88px] shrink-0 border-l border-zinc-900 bg-[#F5D5CE] flex items-center justify-center px-2">
               <span className="text-[12px] print:text-[11.5px] font-bold text-zinc-900 whitespace-nowrap">
                 Final Score
               </span>

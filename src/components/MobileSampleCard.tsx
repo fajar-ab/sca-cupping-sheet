@@ -261,10 +261,10 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
     <div className="relative pl-[5px]">
       <span
         aria-hidden="true"
-        className="no-print pointer-events-none absolute left-0 top-0 bottom-0 w-[5px] rounded-l-[2px]"
+        className="no-print pointer-events-none absolute left-0 top-0 bottom-0 w-[5px]"
         style={{ backgroundColor: accentColor }}
       />
-      <div className="border-[1.5px] border-zinc-900 bg-white">
+      <div className="border-t-[1.5px] border-r-[1.5px] border-b-[1.5px] border-l-0 border-zinc-900 bg-white">
         {/* Card Top Bar: Sample No + Actions */}
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b-[1.5px] border-zinc-900 bg-zinc-50">
         <div className="flex items-center gap-2.5 flex-1 min-w-0">
@@ -547,7 +547,7 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
             {scores.totalScore !== null ? formatScore(scores.totalScore) : '—'}
           </span>
         </div>
-        <div className="px-4 py-3 flex items-center justify-between bg-[#E7B5AA]">
+        <div className="px-4 py-3 flex items-center justify-between bg-[#F5D5CE]">
           <span className="text-xs font-bold text-zinc-900">Final Score</span>
           <span className="font-mono-num text-base font-bold text-zinc-900">
             {scores.finalScore !== null ? formatScore(scores.finalScore) : '—'}

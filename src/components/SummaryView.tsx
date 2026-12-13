@@ -223,7 +223,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ session, onGoToForm })
                   <td className="py-3 px-2 text-right font-mono-num text-zinc-600">
                     {scores.defects > 0 ? `-${scores.defects}` : '0'}
                   </td>
-                  <td className="py-3 px-3 text-right font-mono-num font-bold text-zinc-900 bg-[#E7B5AA]/25">
+                  <td className="py-3 px-3 text-right font-mono-num font-bold text-zinc-900 bg-[#F5D5CE]/45">
                     {formatScore(scores.finalScore) || '—'}
                   </td>
                 </tr>
