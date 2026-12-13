@@ -72,11 +72,3 @@
     page-break-inside: avoid;
   }
 }
-
-@media print and (max-width: 850px) {
-  .print-sheet {
-    width: 1060px !important;
-    min-width: 1060px !important;
-    zoom: 0.67;
-  }
-}
