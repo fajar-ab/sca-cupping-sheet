@@ -1,0 +1,436 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Plus,
+  Save,
+  FileSpreadsheet,
+  RotateCcw,
+  Printer,
+  Sparkles,
+  Check,
+} from 'lucide-react';
+import { CuppingSample, CuppingSession } from './types/cupping';
+import {
+  createEmptySample,
+  createEmptySession,
+  createId,
+  exportSessionToCsv,
+  populateDemoIntoSession,
+} from './utils/cuppingScoring';
+import { ScaHeader } from './components/ScaHeader';
+import { SampleBlock } from './components/SampleBlock';
+import { SummaryView } from './components/SummaryView';
+import { HistoryView } from './components/HistoryView';
+
+type ActiveTab = 'form' | 'summary' | 'history';
+
+const DRAFT_STORAGE_KEY = 'sca_cupping_active_draft_v1';
+const HISTORY_STORAGE_KEY = 'sca_cupping_saved_sessions_v1';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('form');
+  const [session, setSession] = useState<CuppingSession>(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CuppingSession;
+        if (parsed && Array.isArray(parsed.samples) && parsed.samples.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore storage read error
+    }
+    return createEmptySession();
+  });
+
+  const [savedSessions, setSavedSessions] = useState<CuppingSession[]>(() => {
+    try {
+      const saved = localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CuppingSession[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore storage read error
+    }
+    return [];
+  });
+
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [forceDesktopSheet, setForceDesktopSheet] = useState(false);
+
+  // Auto-save active draft & keep matching saved history entry in sync
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(session));
+    } catch {
+      // ignore storage quota errors
+    }
+
+    setSavedSessions((prev) => {
+      const idx = prev.findIndex((item) => item.id === session.id);
+      if (idx < 0) return prev;
+      if (prev[idx].updatedAt === session.updatedAt) return prev;
+      const next = [...prev];
+      next[idx] = session;
+      return next;
+    });
+  }, [session]);
+
+  // Persist history list
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(savedSessions));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [savedSessions]);
+
+  const showToast = (msg: string) => {
+    setSaveNotice(msg);
+    setTimeout(() => {
+      setSaveNotice((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  };
+
+  const updateSample = (index: number, updated: CuppingSample) => {
+    setSession((prev) => {
+      const nextSamples = [...prev.samples];
+      nextSamples[index] = updated;
+      return {
+        ...prev,
+        samples: nextSamples,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  };
+
+  const addSample = () => {
+    const nextCount = session.samples.length + 1;
+    setSession((prev) => ({
+      ...prev,
+      samples: [...prev.samples, createEmptySample('')],
+      updatedAt: new Date().toISOString(),
+    }));
+    showToast(`Sampel ke-${nextCount} ditambahkan`);
+  };
+
+  const duplicateSample = (index: number) => {
+    setSession((prev) => {
+      const source = prev.samples[index];
+      const clone: CuppingSample = {
+        ...source,
+        id: createId(),
+        sampleNo: source.sampleNo ? `${source.sampleNo}-COPY` : '',
+        uniformityCups: [...source.uniformityCups] as CuppingSample['uniformityCups'],
+        cleanCupCups: [...source.cleanCupCups] as CuppingSample['cleanCupCups'],
+        sweetnessCups: [...source.sweetnessCups] as CuppingSample['sweetnessCups'],
+      };
+      const next = [...prev.samples];
+      next.splice(index + 1, 0, clone);
+      return {
+        ...prev,
+        samples: next,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  };
+
+  const deleteSample = (index: number) => {
+    setSession((prev) => {
+      if (prev.samples.length <= 1) return prev;
+      return {
+        ...prev,
+        samples: prev.samples.filter((_, idx) => idx !== index),
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  };
+
+  const handleSaveToHistory = () => {
+    const stamped: CuppingSession = {
+      ...session,
+      updatedAt: new Date().toISOString(),
+    };
+    setSavedSessions((prev) => {
+      const existingIdx = prev.findIndex((item) => item.id === stamped.id);
+      if (existingIdx >= 0) {
+        const next = [...prev];
+        next[existingIdx] = stamped;
+        return next;
+      }
+      return [stamped, ...prev];
+    });
+    showToast('Sesi berhasil disimpan ke riwayat');
+  };
+
+  const handleExportCsv = (target: CuppingSession = session) => {
+    const csv = exportSessionToCsv(target);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeDate = target.date || 'undated';
+    const safeName = (target.name || 'cupping').replace(/[^a-zA-Z0-9_-]/g, '_');
+    a.href = url;
+    a.download = `SCA-Cupping-${safeName}-${safeDate}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('File CSV berhasil diunduh');
+  };
+
+  const handleLoadDemo = () => {
+    const { session: nextSession, filledCount, appended } = populateDemoIntoSession(session);
+    setSession(nextSession);
+    setActiveTab('form');
+    if (appended) {
+      showToast('1 contoh sampel ditambahkan tanpa menghapus data Anda');
+    } else {
+      showToast(`${filledCount} slot sampel kosong diisi contoh`);
+    }
+  };
+
+  const handleResetForm = () => {
+    setSession(createEmptySession());
+    setActiveTab('form');
+    showToast('Formulir baru siap diisi');
+  };
+
+  const handlePrint = () => {
+    if (activeTab !== 'form') {
+      setActiveTab('form');
+      setTimeout(() => window.print(), 100);
+    } else {
+      window.print();
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-zinc-100 text-zinc-900">
+      {/* Top Bar Contract: Brand Wordmark — 3 Concise Nav Links — 1 Primary Action */}
+      <header className="no-print md:sticky md:top-0 z-30 bg-white border-b border-zinc-200">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 sm:gap-8">
+          <button
+            type="button"
+            onClick={() => setActiveTab('form')}
+            className="font-display text-sm sm:text-base font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span className="sm:hidden">SCA Cupping</span>
+            <span className="hidden sm:inline">SCA Cupping Sheet</span>
+          </button>
+
+          <nav
+            aria-label="Navigasi utama"
+            className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab('form')}
+              className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                activeTab === 'form'
+                  ? 'border-[#C43E22] text-zinc-900 font-semibold'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-900'
+              }`}
+            >
+              Formulir
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('summary')}
+              className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                activeTab === 'summary'
+                  ? 'border-[#C43E22] text-zinc-900 font-semibold'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-900'
+              }`}
+            >
+              <span className="sm:hidden">Skor</span>
+              <span className="hidden sm:inline">Ringkasan Skor</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                activeTab === 'history'
+                  ? 'border-[#C43E22] text-zinc-900 font-semibold'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-900'
+              }`}
+            >
+              Riwayat ({savedSessions.length})
+            </button>
+          </nav>
+
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-[#C43E22] hover:bg-[#AA331A] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span className="sm:hidden">Cetak</span>
+              <span className="hidden sm:inline">Cetak / PDF</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {activeTab === 'form' && (
+          <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5">
+            {/* Workspace Action Toolbar (Hidden when printing) */}
+            <div className="no-print flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={addSample}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Sampel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveToHistory}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Simpan Sesi</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportCsv(session)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Ekspor CSV</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {saveNotice && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 mr-1">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{saveNotice}</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setForceDesktopSheet((v) => !v)}
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{forceDesktopSheet ? 'Mode Mobile' : 'Lihat Format Kertas'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadDemo}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-600 bg-white border border-zinc-300 hover:text-zinc-900 hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Isi Contoh</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetForm}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-600 bg-white border border-zinc-300 hover:text-[#C43E22] hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Authentic Paper Sheet Canvas (responsive on mobile, exact 1220px+ grid on desktop/print) */}
+            <div className="overflow-x-auto pb-4">
+              <div
+                className={`print-sheet bg-white border border-zinc-300 shadow-sm px-4 py-4 sm:px-7 sm:py-6 ${
+                  forceDesktopSheet ? 'min-w-[1220px]' : 'w-full lg:min-w-[1220px]'
+                }`}
+              >
+                <ScaHeader
+                  name={session.name}
+                  date={session.date}
+                  tableNo={session.tableNo}
+                  onChangeName={(val) =>
+                    setSession((prev) => ({
+                      ...prev,
+                      name: val,
+                      updatedAt: new Date().toISOString(),
+                    }))
+                  }
+                  onChangeDate={(val) =>
+                    setSession((prev) => ({
+                      ...prev,
+                      date: val,
+                      updatedAt: new Date().toISOString(),
+                    }))
+                  }
+                  onChangeTableNo={(val) =>
+                    setSession((prev) => ({
+                      ...prev,
+                      tableNo: val,
+                      updatedAt: new Date().toISOString(),
+                    }))
+                  }
+                />
+
+                {/* Sample Rows Stack */}
+                <div className="space-y-6 mt-2">
+                  {session.samples.map((sample, idx) => (
+                    <SampleBlock
+                      key={sample.id}
+                      sample={sample}
+                      index={idx}
+                      canDelete={session.samples.length > 1}
+                      forceDesktopSheet={forceDesktopSheet}
+                      onChange={(updated) => updateSample(idx, updated)}
+                      onDelete={() => deleteSample(idx)}
+                      onDuplicate={() => duplicateSample(idx)}
+                    />
+                  ))}
+                </div>
+
+                {/* Subtle bottom action inside form sheet (hidden in print) */}
+                <div className="no-print mt-5 pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
+                  <span>
+                    Klik garis skala 6–10 atau ketik langsung di kotak Score. Klik kotak cangkir untuk menandai Uniformity, Clean Cup, dan Sweetness (2 poin/cangkir).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={addSample}
+                    className="inline-flex items-center gap-1 font-semibold text-[#C43E22] hover:underline whitespace-nowrap shrink-0 sm:ml-4 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Tambah Baris Sampel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'summary' && (
+          <SummaryView session={session} onGoToForm={() => setActiveTab('form')} />
+        )}
+
+        {activeTab === 'history' && (
+          <HistoryView
+            sessions={savedSessions}
+            activeSessionId={session.id}
+            onLoadSession={(loaded) => {
+              setSession(loaded);
+              setActiveTab('form');
+              showToast('Sesi dimuat ke formulir');
+            }}
+            onDeleteSession={(id) => {
+              setSavedSessions((prev) => prev.filter((item) => item.id !== id));
+              showToast('Sesi dihapus dari riwayat');
+            }}
+            onExportCsv={handleExportCsv}
+            onCreateNew={handleResetForm}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
