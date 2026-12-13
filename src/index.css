@@ -45,6 +45,12 @@
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
+    height: auto !important;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    display: none !important;
+    -webkit-appearance: none !important;
   }
 
   .no-print {
@@ -54,12 +60,11 @@
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
-    margin: 0 auto !important;
-    padding: 4px 12px !important;
-    width: 1180px !important;
-    min-width: 1180px !important;
-    max-width: none !important;
-    zoom: 0.87;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 
   .sample-block-print {
@@ -68,8 +73,10 @@
   }
 }
 
-@media print and (orientation: portrait) {
+@media print and (max-width: 850px) {
   .print-sheet {
-    zoom: 0.6;
+    width: 1060px !important;
+    min-width: 1060px !important;
+    zoom: 0.67;
   }
 }

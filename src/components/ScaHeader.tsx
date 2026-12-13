@@ -21,11 +21,11 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
   const [showScaleMobile, setShowScaleMobile] = useState(false);
 
   return (
-    <div className="flex flex-col lg:flex-row print:flex-row lg:items-start print:items-start justify-between gap-5 pb-4 lg:pb-5 print:pb-4">
+    <div className="flex flex-col lg:flex-row print:flex-row lg:items-start print:items-start justify-between gap-5 print:gap-4 pb-4 lg:pb-5 print:pb-3">
       {/* Left: SCA Logo + Title + Cupper Info */}
-      <div className="flex flex-col sm:flex-row print:flex-row sm:items-start print:items-start gap-4 sm:gap-6 print:gap-5 flex-1 min-w-0">
+      <div className="flex flex-col sm:flex-row print:flex-row sm:items-start print:items-start gap-4 sm:gap-6 print:gap-4 flex-1 min-w-0">
         {/* SCA Official Logo */}
-        <div className="w-[144px] h-[98px] sm:w-[152px] sm:h-[104px] print:w-[148px] print:h-[102px] overflow-hidden shrink-0 select-none bg-white flex items-center justify-center self-center sm:self-start print:self-start">
+        <div className="w-[144px] h-[98px] sm:w-[152px] sm:h-[104px] print:w-[138px] print:h-[94px] overflow-hidden shrink-0 select-none bg-white flex items-center justify-center self-center sm:self-start print:self-start">
           <img
             src="/assets/aistudio/download_1b52fac4.jpg"
             alt="Specialty Coffee Association"
@@ -96,32 +96,32 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
       <div
         className={`${
           showScaleMobile ? 'block' : 'hidden lg:block'
-        } print:block border-2 border-zinc-900 bg-white px-4 sm:px-5 print:px-4 py-3.5 lg:py-4 print:py-3.5 shrink-0 w-full lg:w-[480px] print:w-[460px]`}
+        } print:block border-2 border-zinc-900 bg-white px-4 sm:px-5 print:px-4 py-3.5 lg:py-4 print:py-3 shrink-0 w-full lg:w-[495px] print:w-[468px]`}
       >
         <div className="text-[13.5px] font-bold italic text-zinc-900 mb-2 tracking-tight">
           Quality Scale
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-x-4 gap-y-2 text-[11px] leading-[1.45] text-zinc-800 tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-[auto_auto_auto_auto] print:grid-cols-[auto_auto_auto_auto] sm:justify-between print:justify-between gap-x-3 gap-y-2 text-[11px] print:text-[10.5px] leading-[1.45] text-zinc-800 tabular-nums">
           <div>
-            <div className="font-semibold">6.00 - GOOD</div>
+            <div className="font-semibold whitespace-nowrap">6.00 - GOOD</div>
             <div>6.25</div>
             <div>6.50</div>
             <div>6.75</div>
           </div>
           <div>
-            <div className="font-semibold">7.00 - VERY GOOD</div>
+            <div className="font-semibold whitespace-nowrap">7.00 - VERY GOOD</div>
             <div>7.25</div>
             <div>7.50</div>
             <div>7.75</div>
           </div>
           <div>
-            <div className="font-semibold">8.00 - EXCELLENT</div>
+            <div className="font-semibold whitespace-nowrap">8.00 - EXCELLENT</div>
             <div>8.25</div>
             <div>8.50</div>
             <div>8.75</div>
           </div>
           <div>
-            <div className="font-semibold">9.00 - OUTSTANDING</div>
+            <div className="font-semibold whitespace-nowrap">9.00 - OUTSTANDING</div>
             <div>9.25</div>
             <div>9.50</div>
             <div>9.75</div>

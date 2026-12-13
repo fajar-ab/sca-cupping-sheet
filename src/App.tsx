@@ -207,7 +207,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-100 text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-zinc-100 text-zinc-900 print:block print:min-h-0 print:bg-white">
       {/* Top Bar Contract: Brand Wordmark — 3 Concise Nav Links — 1 Primary Action */}
       <header className="no-print md:sticky md:top-0 z-30 bg-white border-b border-zinc-200">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 sm:gap-8">
@@ -276,7 +276,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 print:block">
         {activeTab === 'form' && (
           <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5 print:max-w-none print:px-0 print:py-0">
             {/* Workspace Action Toolbar (Hidden when printing) */}

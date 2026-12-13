@@ -60,7 +60,7 @@ export const FiveCupBoxes: React.FC<FiveCupBoxesProps> = ({
       {/* Header Row matching ScaleRuler top row height */}
       <div className="flex items-start justify-between gap-1 h-[24px]">
         <div className="flex items-center gap-1 pt-0.5 min-w-0">
-          <span className="text-[10.5px] font-semibold text-zinc-900 leading-tight whitespace-nowrap">
+          <span className="text-[10.5px] print:text-[10px] font-semibold text-zinc-900 leading-tight whitespace-nowrap">
             {label}
           </span>
           <button
@@ -80,13 +80,13 @@ export const FiveCupBoxes: React.FC<FiveCupBoxesProps> = ({
           value={score !== null ? score.toFixed(0) : ''}
           placeholder="Score"
           onChange={(e) => handleScoreChange(e.target.value)}
-          className={`w-[42px] h-[22px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
+          className={`w-[42px] print:w-[38px] h-[22px] print:h-[20px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] print:text-[10.5px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
             score !== null ? 'bg-amber-50/50' : ''
           }`}
         />
       </div>
 
-      {/* 5 Uniform Square Cup Boxes (20x20, 1px crisp border) */}
+      {/* 5 Uniform Square Cup Boxes (20x20, 19x19 in print, 1px crisp border) */}
       <div className="flex items-center justify-center gap-1">
         {cups.map((state, idx) => (
           <button
@@ -100,7 +100,7 @@ export const FiveCupBoxes: React.FC<FiveCupBoxesProps> = ({
                 ? 'Cacat (0)'
                 : 'Belum diisi (klik untuk tandai)'
             }`}
-            className={`w-[20px] h-[20px] shrink-0 border flex items-center justify-center text-[11px] font-bold transition-colors cursor-pointer focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
+            className={`w-[20px] h-[20px] print:w-[19px] print:h-[19px] shrink-0 border flex items-center justify-center text-[11px] font-bold transition-colors cursor-pointer focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
               state === 'pass'
                 ? 'border-zinc-900 bg-zinc-900 text-white'
                 : state === 'fail'
