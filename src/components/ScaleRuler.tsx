@@ -49,7 +49,7 @@ export const ScaleRuler: React.FC<ScaleRulerProps> = ({
     <div className="relative flex flex-col justify-between h-full px-1.5 pt-1 pb-1.5">
       {/* Top Row: Attribute Label + Score Box (uniform 1px border across all cells) */}
       <div className="flex items-start justify-between gap-1 h-[24px]">
-        <span className="text-[11px] font-semibold text-zinc-900 leading-tight pt-0.5 truncate">
+        <span className="text-[10.5px] font-semibold text-zinc-900 leading-tight pt-0.5 whitespace-nowrap">
           {label}
         </span>
         <input
@@ -73,7 +73,7 @@ export const ScaleRuler: React.FC<ScaleRulerProps> = ({
               onChange(prev);
             }
           }}
-          className={`w-[44px] h-[22px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
+          className={`w-[42px] h-[22px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
             value !== null ? 'bg-amber-50/50' : ''
           }`}
         />

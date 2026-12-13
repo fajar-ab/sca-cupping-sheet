@@ -21,11 +21,11 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
   const [showScaleMobile, setShowScaleMobile] = useState(false);
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pb-4 lg:pb-5">
+    <div className="flex flex-col lg:flex-row print:flex-row lg:items-start print:items-start justify-between gap-5 pb-4 lg:pb-5 print:pb-4">
       {/* Left: SCA Logo + Title + Cupper Info */}
-      <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6 flex-1 min-w-0">
+      <div className="flex flex-col sm:flex-row print:flex-row sm:items-start print:items-start gap-4 sm:gap-6 print:gap-5 flex-1 min-w-0">
         {/* SCA Official Logo */}
-        <div className="w-[144px] h-[98px] sm:w-[152px] sm:h-[104px] overflow-hidden shrink-0 select-none bg-white flex items-center justify-center self-center sm:self-start">
+        <div className="w-[144px] h-[98px] sm:w-[152px] sm:h-[104px] print:w-[148px] print:h-[102px] overflow-hidden shrink-0 select-none bg-white flex items-center justify-center self-center sm:self-start print:self-start">
           <img
             src="/assets/aistudio/download_1b52fac4.jpg"
             alt="Specialty Coffee Association"
@@ -36,7 +36,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
 
         {/* Form Title & Underlined Metadata Fields */}
         <div className="flex-1 max-w-[430px] w-full">
-          <h1 className="font-display text-[17px] sm:text-[19px] leading-[1.2] font-bold text-[#C43E22] tracking-tight mb-3 text-center sm:text-left">
+          <h1 className="font-display text-[17px] sm:text-[19px] print:text-[18px] leading-[1.2] font-bold text-[#C43E22] tracking-tight mb-3 text-center sm:text-left print:text-left">
             Specialty Coffee Association
             <br />
             Arabica Cupping Form
@@ -50,7 +50,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
                 value={name}
                 onChange={(e) => onChangeName(e.target.value)}
                 placeholder="Nama cupper / panelis"
-                className="flex-1 min-w-0 border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 placeholder:text-zinc-300 focus:border-[#C43E22] focus:outline-none"
+                className="flex-1 min-w-0 border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:border-[#C43E22] focus:outline-none"
               />
             </label>
             <label className="flex items-end gap-2">
@@ -59,7 +59,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
                 type="date"
                 value={date}
                 onChange={(e) => onChangeDate(e.target.value)}
-                className="flex-1 sm:flex-none sm:w-[230px] border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums focus:border-[#C43E22] focus:outline-none"
+                className="flex-1 sm:flex-none sm:w-[230px] print:flex-none print:w-[230px] border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums focus:border-[#C43E22] focus:outline-none"
               />
             </label>
             <label className="flex items-end gap-2">
@@ -69,15 +69,15 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
                 value={tableNo}
                 onChange={(e) => onChangeTableNo(e.target.value)}
                 placeholder="Nomor meja"
-                className="flex-1 sm:flex-none sm:w-[230px] border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 placeholder:text-zinc-300 focus:border-[#C43E22] focus:outline-none"
+                className="flex-1 sm:flex-none sm:w-[230px] print:flex-none print:w-[230px] border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:border-[#C43E22] focus:outline-none"
               />
             </label>
           </div>
         </div>
       </div>
 
-      {/* Mobile Collapsible Toggle for Quality Scale */}
-      <div className="lg:hidden">
+      {/* Mobile Collapsible Toggle for Quality Scale (never shown in print) */}
+      <div className="lg:hidden print:hidden no-print">
         <button
           type="button"
           onClick={() => setShowScaleMobile((v) => !v)}
@@ -92,16 +92,16 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
         </button>
       </div>
 
-      {/* Right: Quality Scale Reference Box */}
+      {/* Right: Quality Scale Reference Box (always visible when printing) */}
       <div
         className={`${
           showScaleMobile ? 'block' : 'hidden lg:block'
-        } border-2 border-zinc-900 bg-white px-4 sm:px-5 py-3.5 lg:py-4 shrink-0 w-full lg:w-[480px]`}
+        } print:block border-2 border-zinc-900 bg-white px-4 sm:px-5 print:px-4 py-3.5 lg:py-4 print:py-3.5 shrink-0 w-full lg:w-[480px] print:w-[460px]`}
       >
         <div className="text-[13.5px] font-bold italic text-zinc-900 mb-2 tracking-tight">
           Quality Scale
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-[11px] leading-[1.45] text-zinc-800 tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-x-4 gap-y-2 text-[11px] leading-[1.45] text-zinc-800 tabular-nums">
           <div>
             <div className="font-semibold">6.00 - GOOD</div>
             <div>6.25</div>

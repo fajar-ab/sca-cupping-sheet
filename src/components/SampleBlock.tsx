@@ -112,7 +112,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
         </div>
 
         {/* Unified 11-track Symmetrical Grid: Col 1..9 + 10px gap + 62px Right Score Column */}
-        <div className="grid grid-cols-[70px_60px_1.12fr_0.95fr_0.92fr_0.92fr_1fr_1fr_1.45fr_10px_62px] grid-rows-[88px_88px_40px] bg-white">
+        <div className="grid grid-cols-[70px_60px_1.2fr_0.94fr_0.9fr_0.9fr_1.05fr_1.05fr_1.45fr_10px_62px] grid-rows-[88px_88px_40px] bg-white">
           {/* Col 1 (Row 1-3): Sample No. */}
           <div className="row-span-3 border-2 border-zinc-900 flex flex-col p-1.5">
             <div className="text-[11px] font-bold text-zinc-900 leading-tight">
@@ -125,7 +125,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
               value={sample.sampleNo}
               onChange={(e) => patch({ sampleNo: e.target.value })}
               placeholder={`#${index + 1}`}
-              className="mt-2 flex-1 w-full resize-none bg-transparent text-center font-mono-num text-[13px] font-bold text-zinc-900 placeholder:text-zinc-300 focus:outline-none focus:bg-amber-50/40 rounded-sm p-0.5"
+              className="mt-2 flex-1 w-full resize-none bg-transparent text-center font-mono-num text-[13px] font-bold text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:outline-none focus:bg-amber-50/40 rounded-sm p-0.5"
             />
           </div>
 
@@ -275,7 +275,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   value={sample.qualitiesLine1}
                   onChange={(e) => patch({ qualitiesLine1: e.target.value })}
                   placeholder="Floral, Fruity..."
-                  className="w-full border-b border-zinc-800 bg-transparent text-[10px] text-center text-zinc-900 placeholder:text-zinc-300 focus:border-[#C43E22] focus:outline-none pb-0.5"
+                  className="w-full border-b border-zinc-800 bg-transparent text-[10px] text-center text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:border-[#C43E22] focus:outline-none pb-0.5"
                 />
                 <input
                   type="text"
@@ -283,7 +283,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   value={sample.qualitiesLine2}
                   onChange={(e) => patch({ qualitiesLine2: e.target.value })}
                   placeholder="Caramel, Nutty..."
-                  className="w-full border-b border-zinc-800 bg-transparent text-[10px] text-center text-zinc-900 placeholder:text-zinc-300 focus:border-[#C43E22] focus:outline-none pb-0.5"
+                  className="w-full border-b border-zinc-800 bg-transparent text-[10px] text-center text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:border-[#C43E22] focus:outline-none pb-0.5"
                 />
               </div>
             </div>
@@ -452,7 +452,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                 value={sample.notes}
                 onChange={(e) => patch({ notes: e.target.value })}
                 placeholder="Catatan rasa, karakteristik seduhan, atau observasi cupping..."
-                className="flex-1 bg-transparent text-[11.5px] text-zinc-900 placeholder:text-zinc-300 focus:outline-none"
+                className="flex-1 bg-transparent text-[11.5px] text-zinc-900 placeholder:text-zinc-300 print:placeholder:text-transparent focus:outline-none"
               />
             </div>
 

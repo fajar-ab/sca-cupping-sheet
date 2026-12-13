@@ -29,15 +29,22 @@
 
 @media print {
   @page {
-    size: landscape;
-    margin: 8mm;
+    size: A4 landscape;
+    margin: 7mm;
   }
 
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
   body {
     background-color: #ffffff !important;
     color: #000000 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
   }
 
   .no-print {
@@ -47,14 +54,22 @@
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 4px 12px !important;
+    width: 1180px !important;
+    min-width: 1180px !important;
+    max-width: none !important;
+    zoom: 0.87;
   }
 
   .sample-block-print {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+}
+
+@media print and (orientation: portrait) {
+  .print-sheet {
+    zoom: 0.6;
   }
 }

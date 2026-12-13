@@ -200,7 +200,7 @@ export default function App() {
   const handlePrint = () => {
     if (activeTab !== 'form') {
       setActiveTab('form');
-      setTimeout(() => window.print(), 100);
+      setTimeout(() => window.print(), 150);
     } else {
       window.print();
     }
@@ -264,10 +264,11 @@ export default function App() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-[#C43E22] hover:bg-[#AA331A] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label="Cetak / PDF"
+              title="Cetak / PDF"
+              className="inline-flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 text-xs font-semibold text-white bg-[#C43E22] hover:bg-[#AA331A] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="sm:hidden">Cetak</span>
+              <Printer className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Cetak / PDF</span>
             </button>
           </div>
@@ -277,7 +278,7 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1">
         {activeTab === 'form' && (
-          <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5">
+          <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5 print:max-w-none print:px-0 print:py-0">
             {/* Workspace Action Toolbar (Hidden when printing) */}
             <div className="no-print flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -341,7 +342,7 @@ export default function App() {
             </div>
 
             {/* Authentic Paper Sheet Canvas (responsive on mobile, exact 1220px+ grid on desktop/print) */}
-            <div className="overflow-x-auto pb-4">
+            <div className="overflow-x-auto print:overflow-visible pb-4 print:pb-0">
               <div
                 className={`print-sheet bg-white border border-zinc-300 shadow-sm px-4 py-4 sm:px-7 sm:py-6 ${
                   forceDesktopSheet ? 'min-w-[1220px]' : 'w-full lg:min-w-[1220px]'
@@ -375,7 +376,7 @@ export default function App() {
                 />
 
                 {/* Sample Rows Stack */}
-                <div className="space-y-6 mt-2">
+                <div className="space-y-6 print:space-y-4 mt-2">
                   {session.samples.map((sample, idx) => (
                     <SampleBlock
                       key={sample.id}
