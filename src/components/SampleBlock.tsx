@@ -25,6 +25,17 @@ const ROAST_TILES = [
   { level: 5, color: '#2B2B2D', label: 'Dark' },
 ];
 
+const SAMPLE_MARKER_COLORS = [
+  '#C43E22',
+  '#0F766E',
+  '#B45309',
+  '#4338CA',
+  '#BE123C',
+  '#0369A1',
+  '#4D7C0F',
+  '#7C3AED',
+];
+
 export const SampleBlock: React.FC<SampleBlockProps> = ({
   sample,
   index,
@@ -35,6 +46,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
   onDuplicate,
 }) => {
   const scores = calculateSampleScores(sample);
+  const accentColor = SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
 
   const patch = (partial: Partial<CuppingSample>) => {
     onChange({ ...sample, ...partial });
@@ -69,10 +81,19 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
       )}
 
       {/* Desktop & Print Exact Symmetrical SCA Sheet Grid */}
-      <div className={forceDesktopSheet ? 'block' : 'hidden lg:block print:block'}>
+      <div
+        className={`${
+          forceDesktopSheet ? 'block' : 'hidden lg:block print:block'
+        } pl-[5px] print:pl-0`}
+      >
         {/* Per-sample utility bar (hidden in print) */}
         <div className="no-print flex items-center justify-between mb-1 px-0.5">
           <div className="flex items-center gap-2 text-[11px] text-zinc-500 tabular-nums">
+            <span
+              aria-hidden="true"
+              className="w-2 h-2 rounded-[2px] shrink-0"
+              style={{ backgroundColor: accentColor }}
+            />
             <span className="font-semibold text-zinc-700">
               Sampel {index + 1}
             </span>
@@ -112,7 +133,14 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
         </div>
 
         {/* Unified 11-track Symmetrical Grid: Col 1..9 + gap + Right Score Column */}
-        <div className="grid grid-cols-[70px_60px_1.2fr_0.94fr_0.9fr_0.9fr_1.05fr_1.05fr_1.45fr_10px_62px] print:grid-cols-[62px_54px_1.24fr_0.92fr_0.88fr_0.88fr_1.06fr_1.06fr_1.48fr_8px_58px] grid-rows-[88px_88px_40px] print:grid-rows-[86px_86px_38px] bg-white">
+        <div className="relative">
+          {/* Web-only left-edge color marker attached flush outside the sample box */}
+          <span
+            aria-hidden="true"
+            className="no-print pointer-events-none absolute -left-[5px] top-0 bottom-0 w-[5px] rounded-l-[2px]"
+            style={{ backgroundColor: accentColor }}
+          />
+          <div className="grid grid-cols-[70px_60px_1.2fr_0.94fr_0.9fr_0.9fr_1.05fr_1.05fr_1.45fr_10px_62px] print:grid-cols-[62px_54px_1.24fr_0.92fr_0.88fr_0.88fr_1.06fr_1.06fr_1.48fr_8px_58px] grid-rows-[88px_88px_40px] print:grid-rows-[86px_86px_38px] bg-white">
           {/* Col 1 (Row 1-3): Sample No. */}
           <div className="row-span-3 border-2 border-zinc-900 flex flex-col p-1.5 print:p-1">
             <div className="text-[11px] print:text-[10px] font-bold text-zinc-900 leading-tight">
@@ -472,6 +500,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
             >
               {scores.finalScore !== null ? formatScore(scores.finalScore) : '—'}
             </span>
+          </div>
           </div>
         </div>
       </div>

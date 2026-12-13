@@ -219,6 +219,17 @@ const MobileCupRow: React.FC<MobileCupRowProps> = ({ label, cups, onChange }) =>
   );
 };
 
+const SAMPLE_MARKER_COLORS = [
+  '#C43E22',
+  '#0F766E',
+  '#B45309',
+  '#4338CA',
+  '#BE123C',
+  '#0369A1',
+  '#4D7C0F',
+  '#7C3AED',
+];
+
 export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
   sample,
   index,
@@ -228,6 +239,7 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
   onDuplicate,
 }) => {
   const scores = calculateSampleScores(sample);
+  const accentColor = SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
 
   const patch = (partial: Partial<CuppingSample>) => {
     onChange({ ...sample, ...partial });
@@ -246,10 +258,21 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
   };
 
   return (
-    <div className="border-[1.5px] border-zinc-900 bg-white">
-      {/* Card Top Bar: Sample No + Actions */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b-[1.5px] border-zinc-900 bg-zinc-50">
+    <div className="relative pl-[5px]">
+      <span
+        aria-hidden="true"
+        className="no-print pointer-events-none absolute left-0 top-0 bottom-0 w-[5px] rounded-l-[2px]"
+        style={{ backgroundColor: accentColor }}
+      />
+      <div className="border-[1.5px] border-zinc-900 bg-white">
+        {/* Card Top Bar: Sample No + Actions */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b-[1.5px] border-zinc-900 bg-zinc-50">
         <div className="flex items-center gap-2.5 flex-1 min-w-0">
+          <span
+            aria-hidden="true"
+            className="w-2.5 h-2.5 rounded-[2px] shrink-0"
+            style={{ backgroundColor: accentColor }}
+          />
           <span className="text-xs font-bold text-zinc-900 whitespace-nowrap">
             Sample No.
           </span>
@@ -530,6 +553,7 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
             {scores.finalScore !== null ? formatScore(scores.finalScore) : '—'}
           </span>
         </div>
+      </div>
       </div>
     </div>
   );
