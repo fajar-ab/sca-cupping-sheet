@@ -27,6 +27,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.print-only-date {
+  display: none;
+}
+
 @page {
   size: A4 landscape;
   margin: 14mm 10mm;
@@ -71,6 +75,10 @@
 
   .no-print {
     display: none !important;
+  }
+
+  .print-only-date {
+    display: block !important;
   }
 
   .print-scroll-wrap {

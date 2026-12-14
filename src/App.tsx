@@ -17,6 +17,7 @@ import {
   createEmptySession,
   createId,
   exportSessionToCsv,
+  getLocalTodayIso,
   importSessionFromCsv,
   populateDemoIntoSession,
 } from './utils/cuppingScoring';
@@ -38,7 +39,10 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved) as CuppingSession;
         if (parsed && Array.isArray(parsed.samples) && parsed.samples.length > 0) {
-          return parsed;
+          return {
+            ...parsed,
+            date: parsed.date?.trim() ? parsed.date : getLocalTodayIso(),
+          };
         }
       }
     } catch {

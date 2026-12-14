@@ -17,6 +17,14 @@ export function getSampleColor(index: number): string {
   return SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
 }
 
+export function getLocalTodayIso(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -53,7 +61,7 @@ export function createEmptySample(sampleNo = ''): CuppingSample {
 }
 
 export function createEmptySession(): CuppingSession {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalTodayIso();
   return {
     id: createId(),
     name: '',
@@ -258,7 +266,7 @@ export function populateDemoIntoSession(current: CuppingSession): {
   filledCount: number;
   appended: boolean;
 } {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalTodayIso();
   const usedNos = new Set(
     current.samples.map((s) => s.sampleNo.trim().toUpperCase()).filter(Boolean)
   );
@@ -793,7 +801,7 @@ export function importSessionFromCsv(csvText: string): CsvImportResult | CsvImpo
     return { ok: false, error: 'Tidak ada baris sampel yang dapat diimpor dari file CSV.' };
   }
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalTodayIso();
 
   return {
     ok: true,

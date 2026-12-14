@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { getLocalTodayIso } from '../utils/cuppingScoring';
 
 interface ScaHeaderProps {
   name: string;
@@ -12,13 +13,12 @@ interface ScaHeaderProps {
 }
 
 function formatPrintDate(isoDate: string): string {
-  const trimmed = isoDate.trim();
-  if (!trimmed) return '\u00A0';
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  const effective = isoDate.trim() || getLocalTodayIso();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(effective);
   if (match) {
     return `${match[3]}/${match[2]}/${match[1]}`;
   }
-  return trimmed;
+  return effective;
 }
 
 export const ScaHeader: React.FC<ScaHeaderProps> = ({
@@ -103,7 +103,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
               />
               <span
                 aria-hidden="true"
-                className="hidden print:block flex-none w-[230px] border-b border-zinc-800 px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums"
+                className="print-only-date hidden print:block flex-none w-[230px] border-b border-zinc-800 px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums"
               >
                 {formatPrintDate(date)}
               </span>
