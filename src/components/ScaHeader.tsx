@@ -1,24 +1,25 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { getLocalTodayIso } from '../utils/cuppingScoring';
 
 interface ScaHeaderProps {
   name: string;
   date: string;
   tableNo: string;
   forceDesktopSheet?: boolean;
+  hideDateOnPrint?: boolean;
   onChangeName: (val: string) => void;
   onChangeDate: (val: string) => void;
   onChangeTableNo: (val: string) => void;
 }
 
 function formatPrintDate(isoDate: string): string {
-  const effective = isoDate.trim() || getLocalTodayIso();
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(effective);
+  const trimmed = isoDate.trim();
+  if (!trimmed) return '\u00A0';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
   if (match) {
     return `${match[3]}/${match[2]}/${match[1]}`;
   }
-  return effective;
+  return trimmed;
 }
 
 export const ScaHeader: React.FC<ScaHeaderProps> = ({
@@ -26,6 +27,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
   date,
   tableNo,
   forceDesktopSheet = false,
+  hideDateOnPrint = false,
   onChangeName,
   onChangeDate,
   onChangeTableNo,
@@ -105,7 +107,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
                 aria-hidden="true"
                 className="print-only-date hidden print:block flex-none w-[230px] border-b border-zinc-800 px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums"
               >
-                {formatPrintDate(date)}
+                {hideDateOnPrint ? '\u00A0' : formatPrintDate(date)}
               </span>
             </label>
             <label className="flex items-end gap-2">

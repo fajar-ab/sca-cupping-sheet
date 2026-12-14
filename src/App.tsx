@@ -17,8 +17,8 @@ import {
   createEmptySession,
   createId,
   exportSessionToCsv,
-  getLocalTodayIso,
   importSessionFromCsv,
+  isSampleEmpty,
   populateDemoIntoSession,
 } from './utils/cuppingScoring';
 import { ScaHeader } from './components/ScaHeader';
@@ -39,10 +39,7 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved) as CuppingSession;
         if (parsed && Array.isArray(parsed.samples) && parsed.samples.length > 0) {
-          return {
-            ...parsed,
-            date: parsed.date?.trim() ? parsed.date : getLocalTodayIso(),
-          };
+          return parsed;
         }
       }
     } catch {
@@ -67,7 +64,13 @@ export default function App() {
   type NoticeState = { type: 'success' | 'error'; message: string } | null;
   const [notice, setNotice] = useState<NoticeState>(null);
   const [forceDesktopSheet, setForceDesktopSheet] = useState(false);
+  const [dateManuallySet, setDateManuallySet] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isFormCompletelyEmpty =
+    !session.name.trim() &&
+    !session.tableNo.trim() &&
+    session.samples.every(isSampleEmpty);
 
   // Auto-save active draft & keep matching saved history entry in sync
   useEffect(() => {
@@ -281,6 +284,7 @@ export default function App() {
 
   const handleResetForm = () => {
     setSession(createEmptySession());
+    setDateManuallySet(false);
     setActiveTab('form');
     showToast('Formulir baru siap diisi');
   };
@@ -455,6 +459,7 @@ export default function App() {
                   date={session.date}
                   tableNo={session.tableNo}
                   forceDesktopSheet={forceDesktopSheet}
+                  hideDateOnPrint={isFormCompletelyEmpty && !dateManuallySet}
                   onChangeName={(val) =>
                     setSession((prev) => ({
                       ...prev,
@@ -462,13 +467,14 @@ export default function App() {
                       updatedAt: new Date().toISOString(),
                     }))
                   }
-                  onChangeDate={(val) =>
+                  onChangeDate={(val) => {
+                    setDateManuallySet(true);
                     setSession((prev) => ({
                       ...prev,
                       date: val,
                       updatedAt: new Date().toISOString(),
-                    }))
-                  }
+                    }));
+                  }}
                   onChangeTableNo={(val) =>
                     setSession((prev) => ({
                       ...prev,
