@@ -29,7 +29,7 @@
 
 @page {
   size: A4 landscape;
-  margin: 14mm 10mm;
+  margin: 16mm 10mm;
 }
 
 @media print {

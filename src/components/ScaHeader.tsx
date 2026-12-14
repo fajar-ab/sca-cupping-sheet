@@ -34,7 +34,7 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
 
   return (
     <div
-      className={`flex justify-between gap-5 print:flex-row print:items-start print:gap-4 print:pb-3 ${
+      className={`flex justify-between gap-5 print:flex-row print:items-start print:gap-4 print:pb-6 ${
         forceDesktopSheet
           ? 'flex-row items-start pb-5'
           : 'flex-col lg:flex-row lg:items-start pb-4 lg:pb-5'
