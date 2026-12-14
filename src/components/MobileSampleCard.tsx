@@ -6,6 +6,7 @@ import {
   calculateCupArrayScore,
   calculateSampleScores,
   formatScore,
+  getSampleColor,
 } from '../utils/cuppingScoring';
 
 interface MobileSampleCardProps {
@@ -219,17 +220,6 @@ const MobileCupRow: React.FC<MobileCupRowProps> = ({ label, cups, onChange }) =>
   );
 };
 
-const SAMPLE_MARKER_COLORS = [
-  '#C43E22',
-  '#0F766E',
-  '#B45309',
-  '#4338CA',
-  '#BE123C',
-  '#0369A1',
-  '#4D7C0F',
-  '#7C3AED',
-];
-
 export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
   sample,
   index,
@@ -239,7 +229,7 @@ export const MobileSampleCard: React.FC<MobileSampleCardProps> = ({
   onDuplicate,
 }) => {
   const scores = calculateSampleScores(sample);
-  const accentColor = SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
+  const accentColor = getSampleColor(index);
 
   const patch = (partial: Partial<CuppingSample>) => {
     onChange({ ...sample, ...partial });

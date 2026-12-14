@@ -3,6 +3,7 @@ import { CuppingSession } from '../types/cupping';
 import {
   calculateSampleScores,
   formatScore,
+  getSampleColor,
   roastLevelLabel,
 } from '../utils/cuppingScoring';
 
@@ -21,23 +22,12 @@ const RADAR_AXES = [
   { key: 'overall', label: 'Overall' },
 ] as const;
 
-const SERIES_COLORS = [
-  '#C43E22',
-  '#18181B',
-  '#0F766E',
-  '#B45309',
-  '#4338CA',
-  '#BE123C',
-  '#0369A1',
-  '#4D7C0F',
-];
-
 export const SummaryView: React.FC<SummaryViewProps> = ({ session, onGoToForm }) => {
   const evaluated = session.samples.map((sample, idx) => ({
     sample,
     index: idx,
     scores: calculateSampleScores(sample),
-    color: SERIES_COLORS[idx % SERIES_COLORS.length],
+    color: getSampleColor(idx),
   }));
 
   const samplesWithAnyScore = evaluated.filter((item) => item.scores.scoredCount > 0);

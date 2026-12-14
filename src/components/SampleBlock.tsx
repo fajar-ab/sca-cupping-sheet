@@ -1,7 +1,7 @@
 import React from 'react';
 import { Trash2, Copy } from 'lucide-react';
 import { CuppingSample, DefectType } from '../types/cupping';
-import { calculateSampleScores, formatScore } from '../utils/cuppingScoring';
+import { calculateSampleScores, formatScore, getSampleColor } from '../utils/cuppingScoring';
 import { ScaleRuler } from './ScaleRuler';
 import { VerticalScale } from './VerticalScale';
 import { FiveCupBoxes } from './FiveCupBoxes';
@@ -25,17 +25,6 @@ const ROAST_TILES = [
   { level: 5, color: '#2B2B2D', label: 'Dark' },
 ];
 
-const SAMPLE_MARKER_COLORS = [
-  '#C43E22',
-  '#0F766E',
-  '#B45309',
-  '#4338CA',
-  '#BE123C',
-  '#0369A1',
-  '#4D7C0F',
-  '#7C3AED',
-];
-
 export const SampleBlock: React.FC<SampleBlockProps> = ({
   sample,
   index,
@@ -46,7 +35,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
   onDuplicate,
 }) => {
   const scores = calculateSampleScores(sample);
-  const accentColor = SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
+  const accentColor = getSampleColor(index);
 
   const patch = (partial: Partial<CuppingSample>) => {
     onChange({ ...sample, ...partial });

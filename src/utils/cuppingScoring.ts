@@ -2,6 +2,21 @@ import { CupState, CuppingSample, CuppingSession, DefectType } from '../types/cu
 
 export const SCA_SCALE_VALUES: number[] = Array.from({ length: 17 }, (_, i) => 6 + i * 0.25);
 
+export const SAMPLE_MARKER_COLORS = [
+  '#C43E22',
+  '#0F766E',
+  '#B45309',
+  '#4338CA',
+  '#BE123C',
+  '#0369A1',
+  '#4D7C0F',
+  '#7C3AED',
+] as const;
+
+export function getSampleColor(index: number): string {
+  return SAMPLE_MARKER_COLORS[index % SAMPLE_MARKER_COLORS.length];
+}
+
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
