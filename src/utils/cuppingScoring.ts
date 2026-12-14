@@ -279,7 +279,7 @@ export function populateDemoIntoSession(current: CuppingSession): {
   return {
     session: {
       ...current,
-      name: current.name.trim() ? current.name : 'Raka Pratama (Q-Grader)',
+      name: current.name.trim() ? current.name : 'Fajar Fadilah',
       date: current.date || today,
       tableNo: current.tableNo.trim() ? current.tableNo : 'T-01',
       samples: nextSamples,
