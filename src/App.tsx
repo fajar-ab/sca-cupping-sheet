@@ -475,7 +475,7 @@ export default function App() {
                 />
 
                 {/* Sample Rows Stack */}
-                <div className="space-y-6 print:space-y-6 mt-2 print:mt-4">
+                <div className="space-y-6 print:space-y-4 mt-2 print:mt-4">
                   {session.samples.map((sample, idx) => (
                     <SampleBlock
                       key={sample.id}
