@@ -344,14 +344,17 @@ export default function App() {
             {/* Authentic Paper Sheet Canvas (responsive on mobile, exact 1220px+ grid on desktop/print) */}
             <div className="overflow-x-auto print:overflow-visible pb-4 print:pb-0">
               <div
-                className={`print-sheet bg-white border border-zinc-300 shadow-sm px-4 py-4 sm:px-7 sm:py-6 ${
-                  forceDesktopSheet ? 'min-w-[1220px]' : 'w-full lg:min-w-[1220px]'
+                className={`print-sheet bg-white border border-zinc-300 shadow-sm ${
+                  forceDesktopSheet
+                    ? 'min-w-[1220px] px-7 py-6'
+                    : 'w-full lg:min-w-[1220px] px-4 py-4 sm:px-7 sm:py-6'
                 }`}
               >
                 <ScaHeader
                   name={session.name}
                   date={session.date}
                   tableNo={session.tableNo}
+                  forceDesktopSheet={forceDesktopSheet}
                   onChangeName={(val) =>
                     setSession((prev) => ({
                       ...prev,
@@ -392,14 +395,22 @@ export default function App() {
                 </div>
 
                 {/* Subtle bottom action inside form sheet (hidden in print) */}
-                <div className="no-print mt-5 pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500">
+                <div
+                  className={`no-print mt-5 pt-4 border-t border-zinc-100 flex justify-between gap-2 text-xs text-zinc-500 ${
+                    forceDesktopSheet
+                      ? 'flex-row items-center'
+                      : 'flex-col sm:flex-row sm:items-center'
+                  }`}
+                >
                   <span>
                     Klik garis skala 6–10 atau ketik langsung di kotak Score. Klik kotak cangkir untuk menandai Uniformity, Clean Cup, dan Sweetness (2 poin/cangkir).
                   </span>
                   <button
                     type="button"
                     onClick={addSample}
-                    className="inline-flex items-center gap-1 font-semibold text-[#C43E22] hover:underline whitespace-nowrap shrink-0 sm:ml-4 cursor-pointer"
+                    className={`inline-flex items-center gap-1 font-semibold text-[#C43E22] hover:underline whitespace-nowrap shrink-0 cursor-pointer ${
+                      forceDesktopSheet ? 'ml-4' : 'sm:ml-4'
+                    }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah Baris Sampel</span>
