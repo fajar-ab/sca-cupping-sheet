@@ -57,10 +57,10 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
           }`}
         >
           <img
-            src="/assets/aistudio/download_1b52fac4.jpg"
+            src="/assets/sca-logo.png"
             alt="Specialty Coffee Association"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-contain scale-[1.95] origin-center pointer-events-none"
+            className="w-full h-full object-contain pointer-events-none"
           />
         </div>
 
