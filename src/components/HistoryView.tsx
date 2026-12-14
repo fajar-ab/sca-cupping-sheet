@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, FolderOpen, Trash2, Search } from 'lucide-react';
+import { Download, Upload, FolderOpen, Trash2, Search } from 'lucide-react';
 import { CuppingSession } from '../types/cupping';
 import { calculateSampleScores, formatScore } from '../utils/cuppingScoring';
 
@@ -9,6 +9,7 @@ interface HistoryViewProps {
   onLoadSession: (session: CuppingSession) => void;
   onDeleteSession: (id: string) => void;
   onExportCsv: (session: CuppingSession) => void;
+  onImportCsv?: () => void;
   onCreateNew: () => void;
 }
 
@@ -18,6 +19,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   onLoadSession,
   onDeleteSession,
   onExportCsv,
+  onImportCsv,
   onCreateNew,
 }) => {
   const [query, setQuery] = useState('');
@@ -59,6 +61,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               className="pl-8 pr-3 py-2 text-xs bg-white border border-zinc-300 rounded-md w-full sm:w-[220px] focus:border-[#C43E22] focus:outline-none"
             />
           </div>
+          {onImportCsv && (
+            <button
+              type="button"
+              onClick={onImportCsv}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Impor CSV</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onCreateNew}

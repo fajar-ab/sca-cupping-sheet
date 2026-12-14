@@ -1,4 +1,4 @@
-import { CupState, CuppingSample, CuppingSession } from '../types/cupping';
+import { CupState, CuppingSample, CuppingSession, DefectType } from '../types/cupping';
 
 export const SCA_SCALE_VALUES: number[] = Array.from({ length: 17 }, (_, i) => 6 + i * 0.25);
 
@@ -473,3 +473,324 @@ export function exportSessionToCsv(session: CuppingSession): string {
 
   return [headers.join(','), ...rows].join('\n');
 }
+
+export interface CsvImportResult {
+  ok: true;
+  session: CuppingSession;
+  sampleCount: number;
+}
+
+export interface CsvImportError {
+  ok: false;
+  error: string;
+}
+
+function parseCsvMatrix(rawText: string): string[][] {
+  const text = rawText.replace(/^\uFEFF/, '');
+  const firstLineEnd = text.search(/\r\n|\n|\r/);
+  const firstLine = firstLineEnd >= 0 ? text.slice(0, firstLineEnd) : text;
+
+  let commaCount = 0;
+  let semiCount = 0;
+  let headerQuotes = false;
+  for (let i = 0; i < firstLine.length; i++) {
+    const ch = firstLine[i];
+    if (ch === '"') headerQuotes = !headerQuotes;
+    else if (!headerQuotes && ch === ',') commaCount++;
+    else if (!headerQuotes && ch === ';') semiCount++;
+  }
+  const delimiter = semiCount > commaCount ? ';' : ',';
+
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      if (row.some((c) => c.trim() !== '')) {
+        rows.push(row);
+      }
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.some((c) => c.trim() !== '')) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function parseRoastLevelValue(raw: string): { value: number | null; valid: boolean } {
+  const norm = raw.trim().toLowerCase();
+  if (!norm || norm === '-' || norm === '—') return { value: null, valid: true };
+  if (norm === '1' || norm === 'light') return { value: 1, valid: true };
+  if (norm === '2' || norm === 'medium-light' || norm === 'med-light') return { value: 2, valid: true };
+  if (norm === '3' || norm === 'medium') return { value: 3, valid: true };
+  if (norm === '4' || norm === 'medium-dark' || norm === 'med-dark') return { value: 4, valid: true };
+  if (norm === '5' || norm === 'dark') return { value: 5, valid: true };
+  return { value: null, valid: false };
+}
+
+function parseQuarterPointScore(raw: string): { value: number | null; valid: boolean } {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '-' || trimmed === '—') return { value: null, valid: true };
+  const num = Number(trimmed.replace(',', '.'));
+  if (!Number.isFinite(num) || num < 0 || num > 10) return { value: null, valid: false };
+  const clamped = Math.min(10, Math.max(6, Math.round(num * 4) / 4));
+  return { value: clamped, valid: true };
+}
+
+function parseLevelInt(raw: string, min: number, max: number): { value: number | null; valid: boolean } {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '-' || trimmed === '—') return { value: null, valid: true };
+  const num = Number(trimmed.replace(',', '.'));
+  if (!Number.isFinite(num) || num < min || num > max) return { value: null, valid: false };
+  return { value: Math.round(num), valid: true };
+}
+
+function parseCupScoreToArray(raw: string): {
+  cups: [CupState, CupState, CupState, CupState, CupState];
+  valid: boolean;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '-' || trimmed === '—') {
+    return { cups: ['none', 'none', 'none', 'none', 'none'], valid: true };
+  }
+  const num = Number(trimmed.replace(',', '.'));
+  if (!Number.isFinite(num) || num < 0 || num > 10) {
+    return { cups: ['none', 'none', 'none', 'none', 'none'], valid: false };
+  }
+  const rounded = Math.min(10, Math.max(0, Math.round(num / 2) * 2));
+  const passCount = rounded / 2;
+  const cups: [CupState, CupState, CupState, CupState, CupState] = [
+    'fail',
+    'fail',
+    'fail',
+    'fail',
+    'fail',
+  ];
+  for (let i = 0; i < passCount; i++) {
+    cups[i] = 'pass';
+  }
+  return { cups, valid: true };
+}
+
+export function importSessionFromCsv(csvText: string): CsvImportResult | CsvImportError {
+  if (!csvText || !csvText.trim()) {
+    return { ok: false, error: 'File CSV kosong dan tidak berisi data.' };
+  }
+  if (csvText.includes('\u0000')) {
+    return { ok: false, error: 'Format file tidak valid. Harap pilih file CSV teks yang benar.' };
+  }
+
+  const rows = parseCsvMatrix(csvText);
+  if (rows.length === 0) {
+    return { ok: false, error: 'File CSV tidak memiliki baris yang dapat dibaca.' };
+  }
+  if (rows.length < 2) {
+    return { ok: false, error: 'File CSV hanya berisi header tanpa baris data sampel.' };
+  }
+
+  const headerIndex = new Map<string, number>();
+  rows[0].forEach((col, idx) => {
+    const key = col.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (key && !headerIndex.has(key)) {
+      headerIndex.set(key, idx);
+    }
+  });
+
+  const requiredMarkers = [
+    'sample no',
+    'fragrance/aroma',
+    'flavor',
+    'aftertaste',
+    'acidity',
+    'body',
+    'uniformity',
+    'balance',
+    'clean cup',
+    'sweetness',
+    'overall',
+    'final score',
+  ];
+  const matchedMarkers = requiredMarkers.filter((key) => headerIndex.has(key)).length;
+  if (!headerIndex.has('sample no') || matchedMarkers < 3) {
+    return {
+      ok: false,
+      error: 'Format kolom CSV tidak sesuai dengan format ekspor SCA Cupping.',
+    };
+  }
+
+  const getCell = (row: string[], key: string): string => {
+    const idx = headerIndex.get(key);
+    return idx !== undefined && idx < row.length ? row[idx].trim() : '';
+  };
+
+  let sessionName = '';
+  let sessionDate = '';
+  let sessionTableNo = '';
+  const importedSamples: CuppingSample[] = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    const rowNumber = r + 1;
+
+    const cupperName = getCell(row, 'cupper name');
+    const rowDate = getCell(row, 'date');
+    const rowTable = getCell(row, 'table no');
+    if (!sessionName && cupperName) sessionName = cupperName;
+    if (!sessionDate && rowDate) sessionDate = rowDate;
+    if (!sessionTableNo && rowTable) sessionTableNo = rowTable;
+
+    const roast = parseRoastLevelValue(getCell(row, 'roast level'));
+    if (!roast.valid) {
+      return {
+        ok: false,
+        error: `Nilai Roast Level tidak valid pada baris ke-${rowNumber}.`,
+      };
+    }
+
+    const fragrance = parseQuarterPointScore(getCell(row, 'fragrance/aroma'));
+    const flavor = parseQuarterPointScore(getCell(row, 'flavor'));
+    const aftertaste = parseQuarterPointScore(getCell(row, 'aftertaste'));
+    const acidity = parseQuarterPointScore(getCell(row, 'acidity'));
+    const body = parseQuarterPointScore(getCell(row, 'body'));
+    const balance = parseQuarterPointScore(getCell(row, 'balance'));
+    const overall = parseQuarterPointScore(getCell(row, 'overall'));
+
+    const scoreChecks: Array<[string, { value: number | null; valid: boolean }]> = [
+      ['Fragrance/Aroma', fragrance],
+      ['Flavor', flavor],
+      ['Aftertaste', aftertaste],
+      ['Acidity', acidity],
+      ['Body', body],
+      ['Balance', balance],
+      ['Overall', overall],
+    ];
+    for (const [colName, res] of scoreChecks) {
+      if (!res.valid) {
+        return {
+          ok: false,
+          error: `Nilai skor ${colName} tidak valid pada baris ke-${rowNumber} (harus 6.00 – 10.00).`,
+        };
+      }
+    }
+
+    const dry = parseLevelInt(getCell(row, 'dry intensity'), 1, 5);
+    const brk = parseLevelInt(getCell(row, 'break intensity'), 1, 5);
+    const acidInt = parseLevelInt(getCell(row, 'acidity intensity'), 1, 5);
+    const bodyLvl = parseLevelInt(getCell(row, 'body level'), 1, 5);
+    if (!dry.valid || !brk.valid || !acidInt.valid || !bodyLvl.valid) {
+      return {
+        ok: false,
+        error: `Nilai intensitas/level tidak valid pada baris ke-${rowNumber} (harus 1 – 5).`,
+      };
+    }
+
+    const uniformity = parseCupScoreToArray(getCell(row, 'uniformity'));
+    const cleanCup = parseCupScoreToArray(getCell(row, 'clean cup'));
+    const sweetness = parseCupScoreToArray(getCell(row, 'sweetness'));
+    if (!uniformity.valid || !cleanCup.valid || !sweetness.valid) {
+      return {
+        ok: false,
+        error: `Nilai Uniformity/Clean Cup/Sweetness tidak valid pada baris ke-${rowNumber} (harus 0 – 10).`,
+      };
+    }
+
+    const defectTypeRaw = getCell(row, 'defect type').toLowerCase();
+    let defectType: DefectType = null;
+    if (defectTypeRaw === 'taint') defectType = 'taint';
+    else if (defectTypeRaw === 'fault') defectType = 'fault';
+    else if (defectTypeRaw && defectTypeRaw !== '-' && defectTypeRaw !== '—') {
+      return {
+        ok: false,
+        error: `Defect Type tidak valid pada baris ke-${rowNumber} (harus taint, fault, atau kosong).`,
+      };
+    }
+
+    const defectCups = parseLevelInt(getCell(row, 'defect cups'), 0, 5);
+    const defectIntensity = parseLevelInt(getCell(row, 'defect intensity'), 0, 10);
+    if (!defectCups.valid || !defectIntensity.valid) {
+      return {
+        ok: false,
+        error: `Jumlah cangkir/intensitas defect tidak valid pada baris ke-${rowNumber}.`,
+      };
+    }
+
+    const qualitiesRaw = getCell(row, 'qualities');
+    const slashIdx = qualitiesRaw.indexOf(' / ');
+    const qualitiesLine1 = slashIdx >= 0 ? qualitiesRaw.slice(0, slashIdx).trim() : qualitiesRaw;
+    const qualitiesLine2 = slashIdx >= 0 ? qualitiesRaw.slice(slashIdx + 3).trim() : '';
+
+    importedSamples.push({
+      id: createId(),
+      sampleNo: getCell(row, 'sample no'),
+      roastLevel: roast.value,
+      fragranceAroma: fragrance.value,
+      dryIntensity: dry.value,
+      breakIntensity: brk.value,
+      qualitiesLine1,
+      qualitiesLine2,
+      flavor: flavor.value,
+      aftertaste: aftertaste.value,
+      acidity: acidity.value,
+      acidityIntensity: acidInt.value,
+      body: body.value,
+      bodyLevel: bodyLvl.value,
+      uniformityCups: uniformity.cups,
+      balance: balance.value,
+      cleanCupCups: cleanCup.cups,
+      sweetnessCups: sweetness.cups,
+      overall: overall.value,
+      defectType,
+      defectCups: defectCups.value ?? 0,
+      defectIntensity: defectIntensity.value ?? 0,
+      notes: getCell(row, 'notes'),
+    });
+  }
+
+  if (importedSamples.length === 0) {
+    return { ok: false, error: 'Tidak ada baris sampel yang dapat diimpor dari file CSV.' };
+  }
+
+  const today = new Date().toISOString().split('T')[0];
+
+  return {
+    ok: true,
+    sampleCount: importedSamples.length,
+    session: {
+      id: createId(),
+      name: sessionName,
+      date: sessionDate || today,
+      tableNo: sessionTableNo,
+      samples: importedSamples,
+      updatedAt: new Date().toISOString(),
+    },
+  };
+}
+

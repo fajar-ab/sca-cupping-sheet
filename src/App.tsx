@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Plus,
   Save,
   FileSpreadsheet,
+  Upload,
   RotateCcw,
   Printer,
   Sparkles,
   Check,
+  AlertCircle,
+  X,
 } from 'lucide-react';
 import { CuppingSample, CuppingSession } from './types/cupping';
 import {
@@ -14,6 +17,7 @@ import {
   createEmptySession,
   createId,
   exportSessionToCsv,
+  importSessionFromCsv,
   populateDemoIntoSession,
 } from './utils/cuppingScoring';
 import { ScaHeader } from './components/ScaHeader';
@@ -56,8 +60,10 @@ export default function App() {
     return [];
   });
 
-  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  type NoticeState = { type: 'success' | 'error'; message: string } | null;
+  const [notice, setNotice] = useState<NoticeState>(null);
   const [forceDesktopSheet, setForceDesktopSheet] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   // Auto-save active draft & keep matching saved history entry in sync
   useEffect(() => {
@@ -86,11 +92,12 @@ export default function App() {
     }
   }, [savedSessions]);
 
-  const showToast = (msg: string) => {
-    setSaveNotice(msg);
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    const nextNotice: NoticeState = { type, message };
+    setNotice(nextNotice);
     setTimeout(() => {
-      setSaveNotice((prev) => (prev === msg ? null : prev));
-    }, 2400);
+      setNotice((prev) => (prev === nextNotice ? null : prev));
+    }, type === 'error' ? 5500 : 2800);
   };
 
   const updateSample = (index: number, updated: CuppingSample) => {
@@ -169,15 +176,70 @@ export default function App() {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const safeDate = target.date || 'undated';
-    const safeName = (target.name || 'cupping').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const cleanPart = (val: string) =>
+      val
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .replace(/\s+/g, ' ');
+    const parts = [
+      'SCA-Cupping',
+      cleanPart(target.name),
+      cleanPart(target.tableNo),
+      cleanPart(target.date) || 'undated',
+    ].filter(Boolean);
     a.href = url;
-    a.download = `SCA-Cupping-${safeName}-${safeDate}.csv`;
+    a.download = `${parts.join(' ')}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     showToast('File CSV berhasil diunduh');
+  };
+
+  const handleTriggerImportCsv = () => {
+    csvInputRef.current?.click();
+  };
+
+  const handleImportCsvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const isCsvExt = file.name.toLowerCase().endsWith('.csv');
+      const isCsvMime =
+        !file.type ||
+        file.type.includes('csv') ||
+        file.type === 'text/plain' ||
+        file.type === 'application/vnd.ms-excel';
+
+      if (!isCsvExt && !isCsvMime) {
+        showToast('Gagal mengimpor CSV: Pilih file dengan ekstensi .csv.', 'error');
+        return;
+      }
+
+      if (file.size === 0) {
+        showToast('Gagal mengimpor CSV: File yang dipilih kosong.', 'error');
+        return;
+      }
+
+      const content = await file.text();
+      const result = importSessionFromCsv(content);
+      if (!result.ok) {
+        showToast(`Gagal mengimpor CSV: ${result.error}`, 'error');
+        return;
+      }
+
+      setSession(result.session);
+      setActiveTab('form');
+      showToast(
+        `Berhasil mengimpor ${result.sampleCount} sampel dari "${file.name}".`,
+        'success'
+      );
+    } catch {
+      showToast('Gagal mengimpor CSV: Terjadi kesalahan saat membaca file.', 'error');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handleLoadDemo = () => {
@@ -275,8 +337,48 @@ export default function App() {
         </div>
       </header>
 
+      {/* Hidden CSV file picker */}
+      <input
+        ref={csvInputRef}
+        type="file"
+        accept=".csv,text/csv"
+        onChange={handleImportCsvFile}
+        className="hidden"
+        aria-hidden="true"
+      />
+
       {/* Main Content */}
       <main className="flex-1 print:block">
+        {notice && (
+          <div className="no-print max-w-[1400px] mx-auto px-3 sm:px-6 pt-3">
+            <div
+              role={notice.type === 'error' ? 'alert' : 'status'}
+              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium rounded-md border ${
+                notice.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-[#C43E22]'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {notice.type === 'error' ? (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                ) : (
+                  <Check className="w-4 h-4 shrink-0" />
+                )}
+                <span className="break-words">{notice.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNotice(null)}
+                aria-label="Tutup notifikasi"
+                className="p-0.5 rounded hover:bg-black/5 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'form' && (
           <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5 print:max-w-none print:px-0 print:py-0">
             {/* Workspace Action Toolbar (Hidden when printing) */}
@@ -306,15 +408,17 @@ export default function App() {
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   <span>Ekspor CSV</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={handleTriggerImportCsv}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 hover:bg-zinc-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Impor CSV</span>
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {saveNotice && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 mr-1">
-                    <Check className="w-3.5 h-3.5" />
-                    <span>{saveNotice}</span>
-                  </span>
-                )}
                 <button
                   type="button"
                   onClick={() => setForceDesktopSheet((v) => !v)}
@@ -439,6 +543,7 @@ export default function App() {
               showToast('Sesi dihapus dari riwayat');
             }}
             onExportCsv={handleExportCsv}
+            onImportCsv={handleTriggerImportCsv}
             onCreateNew={handleResetForm}
           />
         )}
