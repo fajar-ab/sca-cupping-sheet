@@ -123,8 +123,12 @@ export default function App() {
   };
 
   const duplicateSample = (index: number) => {
+    const sourceSample = session.samples[index];
+    if (!sourceSample) return;
+
     setSession((prev) => {
       const source = prev.samples[index];
+      if (!source) return prev;
       const clone: CuppingSample = {
         ...source,
         id: createId(),
@@ -141,9 +145,22 @@ export default function App() {
         updatedAt: new Date().toISOString(),
       };
     });
+
+    const label = sourceSample.sampleNo.trim()
+      ? `Sampel "${sourceSample.sampleNo.trim()}"`
+      : `Sampel ke-${index + 1}`;
+    showToast(`${label} diduplikat`);
   };
 
   const deleteSample = (index: number) => {
+    if (session.samples.length <= 1) {
+      showToast('Minimal harus ada 1 sampel pada formulir', 'error');
+      return;
+    }
+
+    const targetSample = session.samples[index];
+    if (!targetSample) return;
+
     setSession((prev) => {
       if (prev.samples.length <= 1) return prev;
       return {
@@ -152,6 +169,11 @@ export default function App() {
         updatedAt: new Date().toISOString(),
       };
     });
+
+    const label = targetSample.sampleNo.trim()
+      ? `Sampel "${targetSample.sampleNo.trim()}"`
+      : `Sampel ke-${index + 1}`;
+    showToast(`${label} dihapus`);
   };
 
   const handleSaveToHistory = () => {
@@ -349,36 +371,6 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 print:block">
-        {notice && (
-          <div className="no-print max-w-[1400px] mx-auto px-3 sm:px-6 pt-3">
-            <div
-              role={notice.type === 'error' ? 'alert' : 'status'}
-              className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium rounded-md border ${
-                notice.type === 'error'
-                  ? 'bg-red-50 border-red-200 text-[#C43E22]'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                {notice.type === 'error' ? (
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                ) : (
-                  <Check className="w-4 h-4 shrink-0" />
-                )}
-                <span className="break-words">{notice.message}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNotice(null)}
-                aria-label="Tutup notifikasi"
-                className="p-0.5 rounded hover:bg-black/5 cursor-pointer shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
-
         {activeTab === 'form' && (
           <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-4 sm:py-5 print:max-w-none print:px-0 print:py-0">
             {/* Workspace Action Toolbar (Hidden when printing) */}
@@ -548,6 +540,35 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Floating Toast Notification */}
+      {notice && (
+        <div
+          role={notice.type === 'error' ? 'alert' : 'status'}
+          className={`no-print fixed bottom-5 right-5 z-50 flex items-center gap-2 max-w-[calc(100vw-2.5rem)] px-4 py-2.5 text-xs font-medium rounded-md shadow-lg ${
+            notice.type === 'error'
+              ? 'bg-[#C43E22] text-white'
+              : 'bg-zinc-900 text-white'
+          }`}
+        >
+          {notice.type === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-white shrink-0" />
+          ) : (
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span className="break-words">{notice.message}</span>
+          {notice.type === 'error' && (
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Tutup notifikasi"
+              className="ml-1 p-0.5 rounded hover:bg-white/15 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
