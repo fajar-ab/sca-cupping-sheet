@@ -27,28 +27,44 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media print {
-  @page {
-    size: A4 landscape;
-    margin: 14mm 10mm;
-  }
+@page {
+  size: A4 landscape;
+  margin: 14mm 10mm;
+}
 
+@media print {
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
   html,
-  body {
+  body,
+  #root {
     background-color: #ffffff !important;
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
-  input[type='date']::-webkit-calendar-picker-indicator {
+  input,
+  textarea,
+  select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='date']::-webkit-inner-spin-button,
+  input[type='date']::-webkit-clear-button {
     display: none !important;
     -webkit-appearance: none !important;
   }
@@ -57,14 +73,26 @@
     display: none !important;
   }
 
+  .print-scroll-wrap {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
+    outline: none !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
+    overflow: visible !important;
   }
 
   .sample-block-print {

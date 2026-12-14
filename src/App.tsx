@@ -293,7 +293,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-zinc-100 text-zinc-900 print:block print:min-h-0 print:bg-white">
       {/* Top Bar Contract: Brand Wordmark — 3 Concise Nav Links — 1 Primary Action */}
-      <header className="no-print md:sticky md:top-0 z-30 bg-white border-b border-zinc-200">
+      <header className="no-print print:hidden md:sticky md:top-0 z-30 bg-white border-b border-zinc-200">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 sm:gap-8">
           <button
             type="button"
@@ -438,9 +438,9 @@ export default function App() {
             </div>
 
             {/* Authentic Paper Sheet Canvas (responsive on mobile, exact 1220px+ grid on desktop/print) */}
-            <div className="overflow-x-auto print:overflow-visible pb-4 print:pb-0">
+            <div className="print-scroll-wrap overflow-x-auto print:overflow-visible pb-4 print:pb-0">
               <div
-                className={`print-sheet bg-white border border-zinc-300 shadow-sm ${
+                className={`print-sheet bg-white border border-zinc-300 shadow-sm print:border-0 print:shadow-none ${
                   forceDesktopSheet
                     ? 'min-w-[1220px] px-7 py-6'
                     : 'w-full lg:min-w-[1220px] px-4 py-4 sm:px-7 sm:py-6'
@@ -492,7 +492,7 @@ export default function App() {
 
                 {/* Subtle bottom action inside form sheet (hidden in print) */}
                 <div
-                  className={`no-print mt-5 pt-4 border-t border-zinc-100 flex justify-between gap-2 text-xs text-zinc-500 ${
+                  className={`no-print print:hidden mt-5 pt-4 border-t border-zinc-100 flex justify-between gap-2 text-xs text-zinc-500 ${
                     forceDesktopSheet
                       ? 'flex-row items-center'
                       : 'flex-col sm:flex-row sm:items-center'

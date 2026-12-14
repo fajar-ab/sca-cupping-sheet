@@ -68,7 +68,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
     <div className="sample-block-print">
       {/* Mobile Optimized Card View (hidden on lg+ or when printing or when full-sheet mode active) */}
       {!forceDesktopSheet && (
-        <div className="lg:hidden print:hidden">
+        <div className="no-print lg:hidden print:hidden">
           <MobileSampleCard
             sample={sample}
             index={index}

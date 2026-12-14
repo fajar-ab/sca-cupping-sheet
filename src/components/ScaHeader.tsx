@@ -11,6 +11,16 @@ interface ScaHeaderProps {
   onChangeTableNo: (val: string) => void;
 }
 
+function formatPrintDate(isoDate: string): string {
+  const trimmed = isoDate.trim();
+  if (!trimmed) return '\u00A0';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (match) {
+    return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+  return trimmed;
+}
+
 export const ScaHeader: React.FC<ScaHeaderProps> = ({
   name,
   date,
@@ -85,12 +95,18 @@ export const ScaHeader: React.FC<ScaHeaderProps> = ({
                 type="date"
                 value={date}
                 onChange={(e) => onChangeDate(e.target.value)}
-                className={`border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums focus:border-[#C43E22] focus:outline-none print:flex-none print:w-[230px] ${
+                className={`print:hidden border-b border-zinc-800 bg-transparent px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums focus:border-[#C43E22] focus:outline-none ${
                   forceDesktopSheet
                     ? 'flex-none w-[230px]'
                     : 'flex-1 sm:flex-none sm:w-[230px]'
                 }`}
               />
+              <span
+                aria-hidden="true"
+                className="hidden print:block flex-none w-[230px] border-b border-zinc-800 px-1 py-0.5 text-[13px] font-medium text-zinc-900 tabular-nums"
+              >
+                {formatPrintDate(date)}
+              </span>
             </label>
             <label className="flex items-end gap-2">
               <span className="shrink-0 font-medium w-[64px]">Table no:</span>
