@@ -129,7 +129,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
             className="no-print pointer-events-none absolute -left-[5px] top-0 bottom-0 w-[5px]"
             style={{ backgroundColor: accentColor }}
           />
-          <div className="grid grid-cols-[70px_60px_1.2fr_0.94fr_0.9fr_0.9fr_1.05fr_1.05fr_1.45fr_10px_62px] print:grid-cols-[62px_54px_1.24fr_0.92fr_0.88fr_0.88fr_1.06fr_1.06fr_1.48fr_8px_58px] grid-rows-[88px_88px_40px] print:grid-rows-[86px_86px_38px] bg-white">
+          <div className="grid grid-cols-[68px_56px_1.15fr_1fr_1fr_1fr_1fr_1fr_1fr_10px_62px] print:grid-cols-[62px_54px_1.24fr_0.92fr_0.88fr_0.88fr_1.06fr_1.06fr_1.48fr_8px_58px] grid-rows-[88px_88px_40px] print:grid-rows-[86px_86px_38px] bg-white">
           {/* Col 1 (Row 1-3): Sample No. */}
           <div className="row-span-3 border-t-2 border-r-2 border-b-2 border-l-0 print:border-l-2 border-zinc-900 flex flex-col p-1.5 print:p-1">
             <div className="text-[11px] print:text-[10px] font-bold text-zinc-900 leading-tight">
@@ -356,19 +356,19 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
           </div>
 
           {/* Defects (subtract) spanning Tracks 9..11 so = sits cleanly outside the boxes and [ ] aligns below Total Score */}
-          <div className="col-span-3 pl-2 py-1.5 flex flex-col justify-between">
+          <div className="col-span-3 pl-1.5 py-1.5 flex flex-col justify-between">
             <div className="text-[10.5px] font-semibold text-zinc-900 leading-tight">
               Defects <span className="font-normal">(subtract)</span>
             </div>
 
-            <div className="grid grid-cols-[1fr_20px_62px] print:grid-cols-[1fr_16px_58px] items-end">
+            <div className="grid grid-cols-[1fr_14px_62px] print:grid-cols-[1fr_16px_58px] items-end">
               {/* Left: Taint/Fault + # of cups x intensity */}
-              <div className="flex items-end justify-between gap-2 print:gap-1 pr-1">
+              <div className="flex items-end justify-between gap-1 pr-0.5">
                 <div className="flex flex-col gap-0.5 text-[10px] print:text-[9.5px] shrink-0">
                   <button
                     type="button"
                     onClick={() => handleDefectTypeToggle('taint')}
-                    className={`w-[58px] print:w-[52px] text-left px-1.5 print:px-1 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
+                    className={`w-[54px] print:w-[52px] text-left px-1 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
                       sample.defectType === 'taint'
                         ? 'bg-zinc-900 text-white'
                         : 'text-zinc-800 hover:bg-zinc-100'
@@ -379,7 +379,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDefectTypeToggle('fault')}
-                    className={`w-[58px] print:w-[52px] text-left px-1.5 print:px-1 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
+                    className={`w-[54px] print:w-[52px] text-left px-1 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
                       sample.defectType === 'fault'
                         ? 'bg-[#C43E22] text-white'
                         : 'text-zinc-800 hover:bg-zinc-100'
@@ -389,7 +389,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   </button>
                 </div>
 
-                <div className="flex items-end gap-1.5 print:gap-1 shrink-0">
+                <div className="flex items-end gap-1 shrink-0">
                   <div className="flex flex-col items-center">
                     <span className="text-[8px] text-zinc-700 leading-none mb-1 whitespace-nowrap">
                       # of cups
@@ -408,7 +408,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                         );
                         patch({ defectCups: Number.isNaN(val) ? 0 : val });
                       }}
-                      className="w-[28px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
 
@@ -434,7 +434,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                         );
                         patch({ defectIntensity: Number.isNaN(val) ? 0 : val });
                       }}
-                      className="w-[28px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
                 </div>

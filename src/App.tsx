@@ -450,8 +450,8 @@ export default function App() {
               <div
                 className={`print-sheet bg-white border border-zinc-300 shadow-sm print:border-0 print:shadow-none ${
                   forceDesktopSheet
-                    ? 'min-w-[1220px] px-7 py-6'
-                    : 'w-full lg:min-w-[1220px] px-4 py-4 sm:px-7 sm:py-6'
+                    ? 'min-w-[1260px] px-7 py-6'
+                    : 'w-full lg:min-w-[1260px] px-4 py-4 sm:px-7 sm:py-6'
                 }`}
               >
                 <ScaHeader
