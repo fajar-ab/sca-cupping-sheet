@@ -56,7 +56,7 @@ export const FiveCupBoxes: React.FC<FiveCupBoxesProps> = ({
   };
 
   return (
-    <div className="flex flex-col justify-between h-full px-1.5 pt-1 pb-2.5">
+    <div className="flex flex-col justify-between h-full px-1.5 print:px-1 pt-1 pb-2.5">
       {/* Header Row matching ScaleRuler top row height */}
       <div className="flex items-start justify-between gap-1 h-[24px]">
         <div className="flex items-center gap-1 pt-0.5 min-w-0">

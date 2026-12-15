@@ -46,7 +46,7 @@ export const ScaleRuler: React.FC<ScaleRulerProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col justify-between h-full px-1.5 pt-1 pb-1.5">
+    <div className="relative flex flex-col justify-between h-full px-1.5 print:px-1 pt-1 pb-1.5">
       {/* Top Row: Attribute Label + Score Box (uniform 1px border across all cells) */}
       <div className="flex items-start justify-between gap-1 h-[24px]">
         <span className="text-[10.5px] print:text-[10px] font-semibold text-zinc-900 leading-tight pt-0.5 whitespace-nowrap">
