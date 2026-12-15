@@ -193,7 +193,7 @@ const MobileCupRow: React.FC<MobileCupRowProps> = ({ label, cups, onChange }) =>
             {cups.every((c) => c === 'pass') ? 'Reset' : 'Semua 10'}
           </button>
         </div>
-        <div className="w-[54px] h-9 border border-zinc-800 bg-white flex items-center justify-center font-mono-num text-[13px] font-bold text-zinc-900">
+        <div className="w-[58px] h-9 border border-zinc-800 bg-white flex items-center justify-center font-mono-num text-[13px] font-bold text-zinc-900">
           {score !== null ? score.toFixed(0) : '—'}
         </div>
       </div>
@@ -204,7 +204,7 @@ const MobileCupRow: React.FC<MobileCupRowProps> = ({ label, cups, onChange }) =>
             key={idx}
             type="button"
             onClick={() => toggleCup(idx)}
-            className={`h-11 border-[1.5px] flex items-center justify-center text-sm font-bold cursor-pointer ${
+            className={`h-9 border-[1.5px] flex items-center justify-center text-sm font-bold cursor-pointer ${
               state === 'pass'
                 ? 'border-zinc-900 bg-zinc-900 text-white'
                 : state === 'fail'

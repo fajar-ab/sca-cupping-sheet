@@ -66,6 +66,13 @@
     appearance: none !important;
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    opacity: 0 !important;
+  }
+
   input[type='date']::-webkit-calendar-picker-indicator,
   input[type='date']::-webkit-inner-spin-button,
   input[type='date']::-webkit-clear-button {

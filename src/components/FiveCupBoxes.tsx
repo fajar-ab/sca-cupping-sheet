@@ -80,7 +80,7 @@ export const FiveCupBoxes: React.FC<FiveCupBoxesProps> = ({
           value={score !== null ? score.toFixed(0) : ''}
           placeholder="Score"
           onChange={(e) => handleScoreChange(e.target.value)}
-          className={`w-[42px] print:w-[38px] h-[22px] print:h-[20px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] print:text-[10.5px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
+          className={`w-[42px] print:w-[38px] h-[22px] print:h-[20px] shrink-0 border border-zinc-900 bg-white text-center text-[11px] print:text-[10.5px] font-mono-num font-semibold text-zinc-900 placeholder:text-[9px] placeholder:font-sans placeholder:font-normal placeholder:text-zinc-400 print:placeholder:text-transparent focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 ${
             score !== null ? 'bg-amber-50/50' : ''
           }`}
         />

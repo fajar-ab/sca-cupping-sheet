@@ -261,7 +261,11 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
           {/* Track 11: Total Score Box aligned with Final Score value box */}
           <div className="flex items-start">
             <div className="w-full h-[54px] border-2 border-zinc-900 bg-white flex flex-col items-center justify-center px-1">
-              <span className="text-[9px] font-medium text-zinc-500 leading-tight text-center">
+              <span
+                className={`text-[9px] font-medium text-zinc-500 leading-tight text-center ${
+                  scores.totalScore === null ? 'no-print' : ''
+                }`}
+              >
                 Total
                 <br />
                 Score
@@ -408,7 +412,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                         );
                         patch({ defectCups: Number.isNaN(val) ? 0 : val });
                       }}
-                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 print:placeholder:text-transparent focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
 
@@ -434,7 +438,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                         );
                         patch({ defectIntensity: Number.isNaN(val) ? 0 : val });
                       }}
-                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-[26px] print:w-[25px] h-[25px] print:h-[23px] border border-zinc-900 bg-white text-center font-mono-num text-[11px] font-semibold text-zinc-900 print:placeholder:text-transparent focus:outline-2 focus:outline-[#C43E22] focus:-outline-offset-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
                 </div>
@@ -484,7 +488,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
           <div className="border-t-2 border-b-2 border-r-2 border-zinc-900 bg-white flex items-center justify-center px-1">
             <span
               className={`font-mono-num text-[13px] font-bold ${
-                scores.finalScore !== null ? 'text-zinc-900' : 'text-zinc-300'
+                scores.finalScore !== null ? 'text-zinc-900' : 'text-zinc-300 no-print'
               }`}
             >
               {scores.finalScore !== null ? formatScore(scores.finalScore) : '—'}
