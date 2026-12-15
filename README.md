@@ -1,26 +1,38 @@
 # SCA Arabica Cupping Form Digital
 
-Aplikasi web interaktif untuk mengisi, menghitung, membandingkan, menyimpan, dan mencetak formulir penilaian kopi **Specialty Coffee Association (SCA) Arabica Cupping Form** secara digital dengan tata letak autentik standar kertas SCA.
+Aplikasi web untuk mengisi, menghitung, membandingkan, dan mencetak
+formulir cupping SCA Arabica secara digital, dengan tata letak yang
+mengikuti formulir kertas standar SCA.
 
-## Fitur Utama
+[Demo Langsung](https://sca-cupping-sheet-blush.vercel.app/)
 
-- **Formulir Standar SCA Interaktif**
-  - Skala garis **6.00 – 10.00** (interval `0.25`) dengan dukungan klik/geser, input angka langsung, serta tombol panah atas/bawah pada keyboard untuk *Fragrance/Aroma, Flavor, Aftertaste, Acidity, Body, Balance,* dan *Overall*.
-  - Skala vertikal 5 tingkat untuk *Dry, Break, Acidity Intensity,* dan *Body Level*, serta pemilihan tingkat sangrai (*Roast Level*) 5 level.
-  - Penilaian 5 cangkir (*Uniformity, Clean Cup,* dan *Sweetness*) dengan status lulus (`✓`, +2 poin), cacat (`✕`, 0 poin), dan tombol cepat semua sempurna (`10`).
-  - Kalkulasi **Total Score**, pengurangan **Defects** (*Taint -2* / *Fault -4* × jumlah cangkir × intensitas), dan **Final Score** beserta klasifikasi kualitas SCA secara otomatis.
-  - Penanda warna vertikal di sisi kiri tiap baris sampel pada tampilan web untuk membedakan antar-sampel saat menggulir, konsisten dengan warna pada ringkasan skor.
-- **Responsif di Desktop, Tablet, & Mobile**
-  - Tampilan kartu sentuh yang nyaman di layar ponsel maupun tablet serta tombol **Lihat Format Kertas** yang menyamakan tata letak kanvas formulir persis seperti mode desktop.
-- **Ringkasan Skor & Grafik Radar Sensorik**
-  - Ringkasan skor tertinggi, rata-rata skor akhir, jumlah sampel lolos kategori *Specialty*, tabel perbandingan 10 atribut, dan grafik radar SVG 7-sumbu interaktif dengan warna sampel.
-- **Riwayat Sesi, Penyimpanan Otomatis, & Notifikasi**
-  - Draf aktif dan riwayat sesi tersimpan otomatis di `localStorage` browser, lengkap dengan fitur pencarian, muat ulang sesi, tambah/duplikat/hapus sampel, **Isi Contoh**, dan notifikasi toast mengambang untuk setiap aksi.
-- **Ekspor & Impor CSV**
-  - Ekspor data sesi ke format `.csv` dengan penamaan otomatis `SCA-Cupping <nama> <table no> <date>.csv`.
-  - Impor ulang file CSV hasil ekspor dari halaman Formulir maupun Riwayat dengan validasi struktur/nilai skor dan pesan status berhasil atau gagal.
-- **Cetak PDF Standar A4 Lanskap**
-  - Cetak langsung ke PDF standar **A4 Lanskap** yang rapi di desktop, tablet, maupun mobile, halaman yang proporsional (2 sampel di halaman pertama dan hingga 3 sampel per halaman berikutnya).
+> Proyek independen, tidak berafiliasi dengan Specialty Coffee Association (SCA).
+
+## Fitur
+
+- **Formulir SCA interaktif**: skala 6.00–10.00 (interval 0.25) lewat
+  klik, geser, input angka.
+- **Penilaian 5 cangkir**: Uniformity, Clean Cup, dan Sweetness dengan
+  status lulus/cacat.
+- **Kalkulasi otomatis**: Total Score, pengurangan Defects (Taint -2 /
+  Fault -4), Final Score, dan klasifikasi kualitas SCA.
+- **Ringkasan dan grafik radar**: skor tertinggi, rata-rata, perbandingan
+  10 atribut, serta radar SVG 7 sumbu.
+- **Responsif**: nyaman di desktop, tablet, dan ponsel, plus tombol
+  "Lihat Format Kertas".
+- **Penyimpanan otomatis**: draf dan riwayat sesi tersimpan di
+  `localStorage`, dengan pencarian dan muat ulang sesi.
+- **Ekspor/impor CSV**: nama file otomatis
+  `SCA-Cupping <nama> <table no> <date>.csv`.
+- **Cetak PDF A4 Lanskap**: 2 sampel di halaman pertama, hingga 3 sampel
+  di halaman berikutnya.
+
+## Cara Menggunakan
+
+1. Buka [demo](https://sca-cupping-sheet-blush.vercel.app/) atau jalankan lokal.
+2. Isi nama, nomor meja, dan tanggal, lalu nilai tiap sampel.
+3. Lihat ringkasan skor dan grafik radar.
+4. Ekspor ke CSV atau cetak ke PDF.
 
 ## Teknologi
 
@@ -60,3 +72,7 @@ Proyek ini adalah aplikasi SPA berbasis Vite dan dapat langsung di-deploy ke **V
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
 3. Klik **Deploy**.
+
+## Catatan Data
+
+Data disimpan hanya di browser (`localStorage`) dan tidak dikirim ke server.
