@@ -359,20 +359,20 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
             />
           </div>
 
-          {/* Defects (subtract) spanning Tracks 9..11 so = sits cleanly outside the boxes and [ ] aligns below Total Score */}
-          <div className="col-span-3 pl-1.5 py-1.5 flex flex-col justify-between">
+          {/* Defects (subtract) spanning Tracks 9..11 so = sits cleanly in the gap channel and the total box aligns flush with Total Score and Final Score */}
+          <div className="col-span-3 pl-1.5 print:pl-1 py-1.5 flex flex-col justify-between">
             <div className="text-[10.5px] font-semibold text-zinc-900 leading-tight">
               Defects <span className="font-normal">(subtract)</span>
             </div>
 
-            <div className="grid grid-cols-[1fr_14px_62px] print:grid-cols-[1fr_12px_54px] items-end">
+            <div className="grid grid-cols-[minmax(0,1fr)_10px_62px] print:grid-cols-[minmax(0,1fr)_8px_54px] items-end">
               {/* Left: Taint/Fault + # of cups x intensity */}
-              <div className="flex items-end justify-between gap-1 print:gap-0.5 pr-0.5">
-                <div className="flex flex-col gap-0.5 text-[10px] print:text-[8.5px] shrink-0">
+              <div className="flex items-end justify-between gap-1 print:gap-1 pr-0.5 min-w-0">
+                <div className="flex flex-col gap-0.5 text-[9.5px] print:text-[8.5px] shrink-0">
                   <button
                     type="button"
                     onClick={() => handleDefectTypeToggle('taint')}
-                    className={`w-[54px] print:w-[43px] text-left px-1 print:px-0.5 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
+                    className={`w-[50px] print:w-auto text-left px-1 print:px-1 py-0.5 font-medium rounded-[2px] whitespace-nowrap transition-colors cursor-pointer ${
                       sample.defectType === 'taint'
                         ? 'bg-zinc-900 text-white'
                         : 'text-zinc-800 hover:bg-zinc-100'
@@ -383,7 +383,7 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDefectTypeToggle('fault')}
-                    className={`w-[54px] print:w-[43px] text-left px-1 print:px-0.5 py-0.5 font-medium rounded-[2px] transition-colors cursor-pointer ${
+                    className={`w-[50px] print:w-auto text-left px-1 print:px-1 py-0.5 font-medium rounded-[2px] whitespace-nowrap transition-colors cursor-pointer ${
                       sample.defectType === 'fault'
                         ? 'bg-[#C43E22] text-white'
                         : 'text-zinc-800 hover:bg-zinc-100'
@@ -393,9 +393,9 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                   </button>
                 </div>
 
-                <div className="flex items-end gap-1 print:gap-0.5 shrink-0">
+                <div className="flex items-end gap-0.5 shrink-0">
                   <div className="flex flex-col items-center">
-                    <span className="text-[8px] print:text-[7px] text-zinc-700 leading-none mb-1 whitespace-nowrap">
+                    <span className="text-[7.5px] print:text-[7px] text-zinc-700 leading-none mb-1 whitespace-nowrap">
                       # of cups
                     </span>
                     <input
@@ -416,12 +416,12 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                     />
                   </div>
 
-                  <span className="h-[25px] print:h-[22px] flex items-center justify-center text-[12px] print:text-[10.5px] font-bold text-zinc-900 select-none">
+                  <span className="h-[25px] print:h-[22px] flex items-center justify-center text-[11px] print:text-[10px] font-bold text-zinc-900 select-none">
                     ×
                   </span>
 
                   <div className="flex flex-col items-center">
-                    <span className="text-[8px] print:text-[7px] text-zinc-700 leading-none mb-1 whitespace-nowrap">
+                    <span className="text-[7.5px] print:text-[7px] text-zinc-700 leading-none mb-1 whitespace-nowrap">
                       intensity
                     </span>
                     <input
@@ -444,13 +444,13 @@ export const SampleBlock: React.FC<SampleBlockProps> = ({
                 </div>
               </div>
 
-              {/* = sign cleanly separated outside both boxes */}
-              <div className="flex items-center justify-center h-[25px] print:h-[22px] text-[13px] print:text-[11.5px] font-bold text-zinc-900 select-none">
+              {/* = sign centered strictly inside the Track 10 gap channel */}
+              <div className="flex items-center justify-center h-[25px] print:h-[22px] text-[12px] print:text-[10.5px] font-bold text-zinc-900 select-none overflow-visible">
                 =
               </div>
 
-              {/* Defect total box centered below Total Score and above Final Score */}
-              <div className="flex justify-center">
+              {/* Defect total box aligned precisely to the right without changing size or border */}
+              <div className="flex justify-end">
                 <div
                   className="w-[42px] print:w-[36px] h-[25px] print:h-[22px] border border-zinc-900 bg-white flex items-center justify-center font-mono-num text-[11px] font-bold text-zinc-900"
                   title="Total Defect Subtracted"
